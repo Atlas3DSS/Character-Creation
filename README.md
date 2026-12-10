@@ -1,9 +1,41 @@
 # Character Creation
 
+## What We Cannot Say
+
+- `certifies_zero_unknowns: false`
+- **No validated causal persona control or human personality equivalence.** The 16 authored presets in `data/persona_presets.json` are unvalidated heuristic targets; of the 6 published checkpoint-bound experimental recipes (`data/persona_presets.json`, `data/persona_preset_candidates.json`), 5 (`Spark`, `Anchor`, `Counterpoint`, `Reverie`, `Lookout`) rest on exploratory 6-scenario primary plus 2-scenario transfer runs (seed `271828`, with a 6th evaluated candidate, `Harbor`, withheld under `withhold_insufficient_distinction`) and 1 (`Dry Wit`, `experimental-dry-wit`, fixed `L40N1661 +1.0`, `prefill`-only) rests on separate matched hand comparisons and transfer scenarios; `reports/persona_baseline.json` (`2,046` rows) explicitly records `causal_steering_test: false` and `human_personality_claim: false`.
+- **No cross-model, cross-quantization, or cross-hardware transfer.** Calibrations (`reports/persona_calibration.json`) and static atlas/lens indexes bind to `nvidia/Qwen3.8-27B-NVFP4` (`revision: 482ca0f3832238542f8f5295dde86b5f22711d80`) under Flare SM70 BF16-value arithmetic on six 32 GiB V100 GPUs. Donor coordinates from `Qwen3.5-4B` (`data/lyra_recipes.json`, `data/persona_reference_neuron_recipes.json`) cannot be assumed to transfer.
+- **No production serving, cache-reuse, or speculative/MTP qualification.** Diagnostic worker checks do not qualify production Flare KV-cache reuse, continuous-batching stream endpoints, or multi-token prediction (MTP).
+- **No in-repo record of external or unrecorded artifacts.** Model weights, the external Flare runtime (`Atlas3DSS/flare-local-inference`), the external Hugging Face dataset (`Atlas3D/character-creation-big-five`), private EPUB book passages (`5,035` of `5,060` prompts in the initial co-activity source), completion of the 40,000-pair baseline capture (`persona/persona_baseline_capture.py`), and raw manifests for the 16-recipe / 70-response / 165-observation / 72-prompt operational checks are not committed in this repository.
+- **No automated CI verification on the default branch.** The repository contains no `.github/workflows/` CI files; the 111 Python files under `tests/`—109 `test_*.py` test files (108 `test_persona*.py` plus `test_request_activation_capture.py`) and 2 CUDA/Flare lease-run qualification scripts (`tests/qualify_activation_search_flare.py`, `tests/qualify_activation_search_gpu.py`) that are not CPU tests—together with legacy scripts under `scripts/`, `archive/`, and `setup.sh` (which targets `skippy_env` and CUDA 12.1 wheels) carry no automated CI pass receipt.
+- **No repository-wide open-source license for code or derived model assets.** No `LICENSE` file is committed in this repository, so code reuse and redistribution terms remain unspecified. While `README_agent.md` and `README_human.md` declare **CC BY 4.0** for the public synthetic prompts, they explicitly do not extend that license to the upstream checkpoint, derived model columns, third-party tools, or private books.
+
+## What We Can Falsify
+
+| Falsifiable statement | Binary kill condition | Status |
+| --- | --- | --- |
+| `reports/persona_baseline.json` records a complete 2,046-row unsteered/prompt-conditioned audit on `nvidia/Qwen3.8-27B-NVFP4` (`482ca0f383`) with `observed_unique_rows == 2046`, `request_errors == 0`, `truncated == 0`, `ipip_usable == 1650`, and `issues == []`. | Schema inspection of `reports/persona_baseline.json` or reconciliation against archived shards shows `observed_unique_rows != 2046`, non-zero errors/truncations/issues, or mismatched counts. | `not yet falsified` |
+| `reports/persona_calibration.json` and `data/persona_model.json` bind `64` layers, `17,408` intermediate MLP neurons per layer (`1,114,112` total), `132` capture prompts, `60` Big Five trait pairs (12 per trait), and `1,656` provisional candidate neurons to model identity `389801c0...` and runtime identity `01e7fb79...`. | Inspecting those manifests or re-running `persona/persona_capture.py` and `persona/persona_map.py` on the pinned checkpoint produces different dimensions, missing trait pairs, or mismatched model/runtime hashes. | `not yet falsified` |
+| Broad averaged L16 SCOTUS justice directions, initial Article III / Fourth Amendment frame-contrast probes, and majority-2000s feasible-issues `prompt_last @ L10` steering pilots outperform prompt-matched same-layer random controls on judicial-reasoning generation (`reports/scotus_phase5_decision_20260501.md`). | Controlled generation pilots stay within prompt-matched same-layer random controls or fail text-baseline/dominance checks (observed in `reports/scotus_phase5_decision_20260501.md` even where linear decodability reached `0.746`–`0.764` test BA vs `0.500`–`0.542` shuffled/stripped controls). | `falsified` |
+| Running the 109 `tests/test_*.py` test files (108 `test_persona*.py` plus `test_request_activation_capture.py`) via `pytest`—and the `unittest`-based subset via `python -m unittest discover -s tests -p 'test_persona*.py'`—together with `--help` on `persona_explorer.py` and `persona/persona_jobs.py` exit `0` from the repository root in a clean Python 3.11+ environment with `requirements-persona.txt` plus the extra test dependencies it omits (`pytest`, documented as an additional test dependency in `README_agent.md`, plus `torch`, `safetensors`, and `transformers` used by the KV, phantom, prepare, and activation-capture tests). | Any test failure, missing-dependency import error, or non-zero exit code on a clean checkout of the default branch (installing only `requirements-persona.txt` omits `pytest`—imported at module top level by 55 `tests/test_persona*.py` files, 57 including function-local imports, plus `test_request_activation_capture.py`—as well as `torch`, imported by `test_persona_kv.py`, `test_persona_phantom.py`, `test_persona_phantom_train.py`, `test_persona_phantom_weights.py`, `test_persona_prepare.py`, and `test_request_activation_capture.py`, plus `safetensors` and `transformers`). | `untested` |
+| Applying the 22 catalog recipes (`data/persona_presets.json`, `data/persona_preset_candidates.json`) produces target persona shifts on held-out prompts without task collapse, and the 3,072 perturbation prompts (`data/persona_perturbation_prompts_manifest.json`) exhibit their anticipated trait sensitivity. | Blind held-out evaluation against unsteered and random-direction controls shows no reliable separation beyond baseline/random controls, or triggers coherence/task collapse (as already observed for late-layer extraversion at `budget 0.5` in `data/persona_preset_candidates.json`). | `untested` |
+| All 40,000 accepted synthetic Big Five prompts targeted by `persona/persona_baseline_capture.py` have completed, non-truncated unsteered rollouts paired with finite `final_prefill` matrices (`mlp_input_last` `(64, 17408)`, `residual_last` `(64, 5120)`, `pre_mlp_last` `(64, 5120)`) and matching SHA-256 digests in a published completion manifest. | No published completion manifest contains 40,000 unquarantined, hash-checked complete pairs matching the pinned checkpoint and array shapes (none is committed in this repository, and live Hugging Face `Atlas3D/character-creation-big-five` `baseline40k_responses/manifest.json` currently reports `rows: 38992`, `complete: 38817`, `not_finished: {queued_after_lace: 1032, uncertain: 48}`). | `falsified` |
+
+## What We Cannot Falsify
+
+The items below are chosen human product, scope, governance, attribution, and licensing commitments; they carry zero weight inside formal or empirical verdicts.
+
+- **Product and evaluation framing:** Designing activation steering as a character-creation workflow for a persistent companion, excluding persona descriptions from evaluation prompts, and treating non-agreeable voices (sharp, anxious, sarcastic, imaginative) as valid exploratory targets rather than optimizing for pleasantness (`README_human.md`, `README_agent.md`).
+- **Methodology and operational policies:** Enforcing a 2,048-token floor for promotion-eligible SCOTUS legal-holding runs (`scripts/experiments/scotus/qwen_eval_budget.py`), requiring manual review rather than silent replay on failed captures, and prioritizing Atlas operations and interactive Linux responsiveness over spare-time capture schedules (`persona/persona_baseline_schedule.py`).
+- **Repository scope and privacy boundaries:** Excluding raw book passages, private corpora, large model checkpoints, and proprietary research outputs from this public repository, and maintaining the native Flare runtime separately in `Atlas3DSS/flare-local-inference`.
+- **Attribution and licensing posture:** Requesting attribution to Lyra's `neuron-explorer` (and citing RhizoNymph's vLLM steering runtime, heterodoxin's Strata branch, and Craig Alanson for Skippy), releasing public synthetic prompts under CC BY 4.0 (`README_agent.md`, `README_human.md`), and the current absence of a repository-wide `LICENSE` file for code.
+
+## Overview
+
 **Start here:** [Human guide: what, how, and why](README_human.md) ·
 [Agent guide: schemas, commands, and evidence contracts](README_agent.md).
 The public [Hugging Face dataset](https://huggingface.co/datasets/Atlas3D/character-creation-big-five)
-now also carries verified research batches and model-bound calibration assets; its
+now also carries manifest-checked research batches and model-bound calibration assets; its
 manifests distinguish completed captures from uploaded raw-array coverage.
 
 **Sculpt an LLM persona, turn its dials, and compare its answers against a stable baseline.**
@@ -30,7 +62,7 @@ The primary methodological inspiration is **[Lyra’s neuron-explorer](https://g
 | **Compare voices** | Run a shared battery with the same user text, neutral system, seed and answer budget. Studio keeps one unsteered answer per prompt beside the candidates; the persona description is kept out of evaluation prompts. |
 | **Use the available cards** | Arrange **six interventions on one prompt**, **one intervention across six prompts**, **2 × 3**, **3 × 2**, or custom slots. Larger Studio batteries run in waves. |
 | **Explore measured neurons** | Focus a layer, inspect its neurons, edit signed pushes and examine strong, weak, positive or negative co-activity relationships with sample counts and explicit insufficient-data states. |
-| **Schedule research** | Create bounded local-agent jobs for synthetic Big Five corpus expansion or adaptive neuron experiments. The reference scheduler owns the local planner model and six GPU workers through verified leases and records startup, progress and cleanup. |
+| **Schedule research** | Create bounded local-agent jobs for synthetic Big Five corpus expansion or adaptive neuron experiments. The reference scheduler owns the local planner model and six GPU workers through lease-checked GPU reservations and records startup, progress and cleanup. |
 | **Keep the evidence** | Save recipes and exact experiment snapshots; retain responses, errors and provenance. Discovery and heldout data remain separate, and interrupted inference is not silently replayed. |
 
 
@@ -42,7 +74,7 @@ The growing [synthetic Big Five discovery dataset](https://huggingface.co/datase
 
 The reusable inference tools live in their own repository: **[Atlas3DSS/flare-local-inference](https://github.com/Atlas3DSS/flare-local-inference)**. Its [steering guide](https://github.com/Atlas3DSS/flare-local-inference/blob/atlas/sm70-public/STEERING.md) covers the native runtime, build/preparation, API and offline activation capture. This repository contains the interface, calibration, corpus tooling, experiment orchestration and analysis.
 
-1. **Prepare your runtime and model.** Follow the separate runtime guide for your supported GPU architecture and pinned checkpoint. The reference uses six **32 GiB V100s** and a separate planner with verified **128K context**.
+1. **Prepare your runtime and model.** Follow the separate runtime guide for your supported GPU architecture and pinned checkpoint. The reference uses six **32 GiB V100s** and a separate planner readiness-checked at **128K context** (131,072 tokens).
 2. **Calibrate your exact checkpoint.** Follow [calibration and experiments](PERSONA_EXPLORER.md#calibration-and-experiments). Model revision, quantization, prepared package and runtime identities are checked; calibration from another model cannot be reused by changing its name.
 3. **Connect the interface.** Configure the ignored `persona_explorer.local.json` using the [local setup guide](PERSONA_EXPLORER.md#run-the-explorer), then run:
 
@@ -66,14 +98,14 @@ This artifact is intended as a contribution back to [Lyra's neuron-explorer](htt
 
 ## Evidence and current limits
 
-The current implementation has passed these live operational checks:
+The six-V100 reference deployment recorded these operational checks (2026-10-25; raw run receipts for the four live checks below are held outside this GitHub repository, separate from the committed `reports/persona_baseline.json` and `reports/persona_calibration.json` manifests):
 
 - **16 distinct checkpoint-bound preset recipes** saved successfully.
 - **70 complete Studio responses** across the GPT-4o-inspired and Skippy-inspired five-prompt batteries, using six candidates per preset plus baselines. All five baseline answers matched exactly across the two runs at the same seed; there were no failures or truncations.
 - **165 adaptive observations across all six V100s**, forming 33 matched five-arm sets with exact baseline/zero activation equality and no errors. Registry validation and atomic co-activity publication passed. The selected original prompts were already represented, so this check added no new matrix rows or validated connections.
 - **72 unique synthetic discovery prompts** accepted in a scheduled six-card generation check, preserving the existing corpus and heldout records.
 
-These establish working controls and reproducible comparisons. **The named presets are authored starting points whose character fidelity is unvalidated.** The displayed profiles are requested direction settings, not measured personality scores. Trait directions and observed correlations require controlled follow-up before making causal claims. The [earlier 2,046-response baseline](reports/persona_baseline.json) separately records unsteered and prompt-conditioned measurements; it is not evidence of successful activation steering.
+Within those bounded reference runs, these checks exercised control wiring and matched-seed baseline repeatability; they do not establish general reproducibility across checkpoints, hardware, or later commits, nor behavioral validity. **The named presets are authored starting points whose character fidelity is unvalidated.** The displayed profiles are requested direction settings, not measured personality scores. Trait directions and observed correlations require controlled follow-up before making causal claims. The [earlier 2,046-response baseline](reports/persona_baseline.json) separately records unsteered and prompt-conditioned measurements; it is not evidence of successful activation steering.
 
 The **27B static logit lens and 3D weight-path web now cover every MLP neuron**. The Live tokens & lens workspace adds selected-neuron playback and empirical next-token comparisons; its runtime qualification is documented in the guide. The [Lyra feature audit](PERSONA_EXPLORER.md#feature-comparison-with-lyras-explorer) records the remaining gaps. Diagnostic steering checks also do not qualify production cache reuse or speculative/MTP decoding. See [the complete evidence limits](PERSONA_EXPLORER.md).
 
@@ -136,6 +168,8 @@ python persona/persona_jobs.py --help
 python -m unittest discover -s tests -p 'test_persona*.py'
 ```
 
+`tests/` contains 111 Python files total: 109 `test_*.py` test files (108 `test_persona*.py` plus `test_request_activation_capture.py`) and 2 CUDA/Flare lease-run qualification scripts (`tests/qualify_activation_search_flare.py`, `tests/qualify_activation_search_gpu.py`). Running the full `tests/test_*.py` suite requires `pytest` (documented in `README_agent.md`) plus `torch`, `safetensors`, and `transformers` in addition to `requirements-persona.txt`.
+
 For Python integrations, `import persona` enables the existing `persona_*`
 module names; then use, for example, `from persona_vectors import ModelSpec`.
 Tests use the same bootstrap. The flat module names are also used on workers.
@@ -144,8 +178,8 @@ Other script CLIs retain their original basename under `persona/`.
 The deployed GPU helper sources retain their exact bytes and original flat
 remote filenames. When invoking them locally, pass explicit data locations:
 `persona/persona_capture.py plan --root .`,
-`persona/persona_fleet.py plan --root .`, and
-`persona/persona_probe.py --model data/persona_model.json` (with the remaining
+`persona/persona_fleet.py baseline-plan --root .`, and
+`persona/persona_probe.py run --model data/persona_model.json` (with the remaining
 required arguments). Source hashes always cover the implementation file,
 never the root launcher. Local source checks resolve `persona/<filename>`;
 existing workers continue resolving `<remote_root>/<filename>`. This source
@@ -157,14 +191,14 @@ previous receipts and research artifacts retain their original hashes.
 
 | Path | Contents |
 |---|---|
-| `persona/`, `tests/` | Persona Explorer implementation and CPU regression suite |
+| `persona/`, `tests/` | Persona Explorer implementation, CPU regression suite (109 `test_*.py` files), and 2 CUDA/Flare qualification scripts |
 | `persona/persona_manager.py`, `persona/persona_planner.py` | Durable proposal/attempt queue and the Atlas-specific local 27B planner supervisor |
 | `persona/persona_probe.py`, `persona/persona_capture.py`, `persona/persona_map.py` | Retained Flare graph observations, calibration and provisional neuron maps |
 | `persona/persona_corpus.py` | Split-preserving SCOTUS/Big Five prompts and explicit private-book ingestion |
 | `persona/persona_coverage.py` | Operator-only queueing and status for one unsteered prefill observation per registered row, preserving heldout splits |
 | `persona/persona_characters.py` | Private original-source character/speaker candidates with exact evidence spans, uncertainty and resumable coverage |
 | `persona/persona_sculptor.py`, `ui/persona_sculptor.js`, `ui/persona_sculptor.css` | Persona studio plans, model-bound builds, shared-battery campaigns, manual reviews and the interactive profile editor |
-| `data/persona_presets.json` | Sixteen authored starting profiles with source citations, approximation notes and unsupported qualities |
+| `data/persona_presets.json` | Twenty-two presets (16 authored starting profiles plus 6 checkpoint-bound experimental recipes) with source citations, approximation notes, evidence basis and unsupported qualities |
 | `PERSONA_EXPLORER.md` | Native intervention semantics, overnight setup, evidence limits and attribution |
 | `scripts/experiments/scotus/` | SCOTUS data prep, probing, patching, poking, review, and budget helpers |
 | `scripts/experiments/personality/` | Personality, meta-cognition, and symphonic-voice experiment scripts |
@@ -184,7 +218,7 @@ Use Python 3.11+ with CUDA. The local convention for this workspace is a virtual
 
 ```bash
 git clone https://github.com/Atlas3DSS/Character-Creation.git
-cd "Character Creation"
+cd Character-Creation
 
 python3 -m venv dev_genius
 source dev_genius/bin/activate
@@ -192,6 +226,8 @@ source dev_genius/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
+
+For the CPU-only Persona Explorer and public data reader without CUDA/vLLM training dependencies, install `requirements-persona.txt` instead.
 
 For CUDA builds of PyTorch, install the appropriate wheel for your machine before or during dependency setup. This workspace was developed on NVIDIA GPUs and assumes GPU access for serious activation capture, training, and vLLM generation.
 
@@ -230,11 +266,11 @@ In the map, inspect a measured neuron or layer popout, add signed pushes, and ch
 
 The [neuron neighborhood](PERSONA_EXPLORER.md#inspect-a-neurons-co-activity-neighborhood) adds clickable same-direction, opposite-direction and weak co-activity relationships, with corpus/layer filters and sample counts. Its initial private source covers 5,060 distinct original unsteered discovery prompts across 1,656 mapped candidates. Correlation strength is exploratory association, not direct wiring or temporal phase; compare within corpora because pooling can create strong relationships.
 
-Results and full request/response provenance persist in local SQLite, including partial failures and interrupted work; there is no silent inference retry. Short budgets below 2,048 tokens are labeled smoke, and short SCOTUS requests require explicit opt-in. Reachable workers are identity-verified, but their shared busy/idle status is unknown; batches use the available verified subset in waves. Worker availability is bounded by their active lease windows. Real 6 × 1 and 1 × 6 checks completed all 12 cells across the six GPU workers; these are operational checks, not causal personality findings.
+Results and full request/response provenance persist in local SQLite, including partial failures and interrupted work; there is no silent inference retry. Short budgets below 2,048 tokens are labeled smoke, and short SCOTUS requests require explicit opt-in. Reachable workers are identity-checked against pinned hashes, but their shared busy/idle status is unknown; batches use the available checked subset in waves. Worker availability is bounded by their active lease windows. Real 6 × 1 and 1 × 6 checks completed all 12 cells across the six GPU workers; these are operational checks, not causal personality findings.
 
 **Jobs & schedules** now lets you schedule [planner-managed six-card research](PERSONA_EXPLORER.md#schedule-the-planner-and-six-gpu-workers) directly in the app: expand synthetic Big Five discovery prompts or adaptively gather neuron evidence with complete matched controls. Schedules, raw requests, quarantined outputs and progress survive in local SQLite. Counts reflect accepted observations or unique prompt texts, and startup/admission time counts against the chosen window. A real scheduled generation check accepted 72 unique discovery prompts across all six cards and preserved the existing corpus prefix and heldout records.
 
-The [feature comparison with Lyra](PERSONA_EXPLORER.md#feature-comparison-with-lyras-explorer) records current parity and remaining work. In particular, the new measured co-activity graph is distinct from Lyra's weight-path web; the 27B logit lens, empirical steer lens and token-level activation explorer still require their own implementation and model-bound indexes.
+The [feature comparison with Lyra](PERSONA_EXPLORER.md#feature-comparison-with-lyras-explorer) records the 2026-10-25 parity audit and remaining work. In particular, the measured co-activity graph is distinct from the adjacent-layer weight-path web; the 27B static logit lens (all 1,114,112 MLP neurons), empirical steer lens, selected-neuron token trace (up to 64 neurons, max 32 per layer), and [live activation search](PERSONA_EXPLORER.md#live-activation-search) (`persona/persona_activation_search.py`, searching all 1,114,112 MLP neurons across every rendered prompt position with exact replay profiles for up to 32 ranked candidates) are implemented with model-bound indexes, whereas token-conditioned causal paths, attention-head ablation/scaling, multiplicative neuron controls, and other gaps listed in `PERSONA_EXPLORER.md` remain unimplemented.
 
 Run general eval battery:
 
@@ -243,11 +279,11 @@ source dev_genius/bin/activate
 python scripts/eval/eval_runner.py --model Qwen/Qwen3-VL-8B-Thinking --n-per-category 50
 ```
 
-Run SAE training:
+Run SAE training (reads default hyperparameters from `scripts/sae/sae_config.py`; pass `--layer` for a target layer such as `50`, `44`, `36`, `16`, or `0`):
 
 ```bash
 source dev_genius/bin/activate
-python scripts/sae/sae_train.py --config scripts/sae/sae_config.py
+python scripts/sae/sae_train.py --layer 50
 ```
 
 Run local overnight orchestration:
